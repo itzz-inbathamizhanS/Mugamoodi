@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ── Mugamoodi Design System ─────────────────────────────────────────────── */
+@theme {
+  /* Stitch palette */
+  --color-mg-bg:              #fef9ee;
+  --color-mg-surface:         #fef9ee;
+  --color-mg-surface-dim:     #dfd9d0;
+  --color-mg-surface-low:     #f9f3e9;
+  --color-mg-surface-container: #f3ede3;
+  --color-mg-surface-high:    #ede8dd;
+  --color-mg-surface-highest: #e7e2d8;
+  --color-mg-surface-lowest:  #ffffff;
+  --color-mg-on-surface:      #1d1c16;
+  --color-mg-on-surface-var:  #494740;
+  --color-mg-outline:         #7a776f;
+  --color-mg-outline-var:     #cbc6bd;
+  --color-mg-primary:         #000000;
+  --color-mg-on-primary:      #ffffff;
+  --color-mg-primary-fixed:   #e6e2dc;
+  --color-mg-primary-container: #1d1b18;
+  --color-mg-on-primary-container: #86837f;
+  --color-mg-error:           #ba1a1a;
+  --color-mg-on-error:        #ffffff;
+  --color-mg-error-container: #ffdad6;
+  --color-mg-on-error-container: #93000a;
+  --color-mg-inverse-surface: #32302a;
+  --color-mg-inverse-on-surface: #f6f0e6;
+  --color-mg-success-soft:    #E8F5E9;
+  --color-mg-on-success:      #2E7D32;
+}
+
+:root {
+  /* Map to shadcn tokens */
+  --background: #fef9ee;
+  --foreground: #1d1c16;
+  --card: #ffffff;
+  --card-foreground: #1d1c16;
+  --popover: #ffffff;
+  --popover-foreground: #1d1c16;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #f3ede3;
+  --secondary-foreground: #1d1c16;
+  --muted: #f3ede3;
+  --muted-foreground: #7a776f;
+  --accent: #ede8dd;
+  --accent-foreground: #1d1c16;
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --border: #cbc6bd;
+  --input: #cbc6bd;
+  --ring: #000000;
+  --radius: 0.5rem;
+}
+
+/* Suppress dark mode — game is always light */
+.dark {
+  --background: #fef9ee;
+  --foreground: #1d1c16;
+  --card: #ffffff;
+  --card-foreground: #1d1c16;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: #f3ede3;
+  --secondary-foreground: #1d1c16;
+  --muted: #f3ede3;
+  --muted-foreground: #7a776f;
+  --border: #cbc6bd;
+  --input: #cbc6bd;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scrollbar-width: none;
+}
+
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Mugamoodi animations ────────────────────────────────────────────────── */
+@keyframes mg-slide-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@keyframes mg-reveal {
+  0%   { opacity: 0; transform: translateY(40px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+.mg-animate-in  { animation: mg-slide-up 0.4s ease-out forwards; }
+.mg-card-reveal { animation: mg-reveal   0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.mg-delay-1 { animation-delay: 100ms; }
+.mg-delay-2 { animation-delay: 200ms; }
+.mg-delay-3 { animation-delay: 300ms; }
+.mg-delay-4 { animation-delay: 400ms; }
+
+/* ── Shared card shadow ──────────────────────────────────────────────────── */
+.mg-card-shadow {
+  box-shadow: 0 2px 8px -2px rgba(0,0,0,0.06), 0 1px 4px -1px rgba(0,0,0,0.03);
+}
+.mg-card-soft {
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+}
+
+/* ── Linen texture for private card ─────────────────────────────────────── */
+.mg-linen {
+  background-image:
+    repeating-linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000),
+    repeating-linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000);
+  background-position: 0 0, 2px 2px;
+  background-size: 4px 4px;
+  opacity: 0.03;
+}
