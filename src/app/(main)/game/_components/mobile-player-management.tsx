@@ -1,11 +1,21 @@
 "use client";
 
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent } from "@/src/components/ui/card";
-import { Input } from "@/src/components/ui/input";
 import { GameState, TranslationFunction } from "@/src/types/game";
-import { ArrowLeft, Users, Plus, X, Edit3, Check } from "lucide-react";
 import { useState, useEffect } from "react";
+
+const S = {
+  bg: "#fef9ee",
+  surfaceContainer: "#f3ede3",
+  surfaceContainerHigh: "#ede8dd",
+  surfaceLowest: "#ffffff",
+  onBg: "#1d1c16",
+  onSurfaceVar: "#494740",
+  outline: "#7a776f",
+  outlineVar: "#cbc6bd",
+  primary: "#000000",
+  onPrimary: "#ffffff",
+  error: "#ba1a1a",
+};
 
 interface MobilePlayerManagementProps {
   onBack: () => void;
@@ -77,176 +87,376 @@ export default function MobilePlayerManagement({
     setEditingName("");
   };
 
+  const inputStyle: React.CSSProperties = {
+    flex: 1,
+    height: 44,
+    backgroundColor: S.bg,
+    border: `1px solid ${S.outlineVar}`,
+    borderRadius: 4,
+    padding: "0 14px",
+    fontSize: 15,
+    color: S.onBg,
+    fontFamily: "Inter, sans-serif",
+    outline: "none",
+  };
+
   return (
-    <div className="min-h-dvh">
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onBack}
-        className="absolute top-6 left-2 z-10"
+    <div
+      style={{
+        minHeight: "100dvh",
+        backgroundColor: S.bg,
+        color: S.onBg,
+        fontFamily: "Inter, sans-serif",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      {/* Header */}
+      <header
+        className="sticky top-0 z-40 flex shrink-0 items-center px-5"
+        style={{
+          height: 56,
+          backgroundColor: `${S.bg}f0`,
+          backdropFilter: "blur(8px)",
+          borderBottom: `1px solid ${S.outlineVar}`,
+        }}
       >
-        <ArrowLeft className="size-6" />
-      </Button>
-      <div className="container mx-auto space-y-8 px-4 py-6">
-        <div className="space-y-2 text-center">
-          <h1 className="text-3xl font-bold text-white">{t("players")}</h1>
+        <button
+          onClick={onBack}
+          style={{
+            width: 40,
+            height: 40,
+            marginLeft: -8,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "50%",
+            border: "none",
+            backgroundColor: "transparent",
+            cursor: "pointer",
+            color: S.onBg,
+          }}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: 24 }}>
+            arrow_back
+          </span>
+        </button>
+        <h1
+          style={{
+            flex: 1,
+            textAlign: "center",
+            fontSize: 20,
+            fontWeight: 600,
+            color: S.onBg,
+            marginRight: 32,
+          }}
+        >
+          {t("players")}
+        </h1>
+      </header>
+
+      {/* Content */}
+      <main
+        style={{
+          flex: 1,
+          overflowY: "auto",
+          padding: "24px 20px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 16,
+          paddingBottom: 100,
+          scrollbarWidth: "none",
+        }}
+      >
+        {/* Player count badge */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            padding: "12px 16px",
+            backgroundColor: S.surfaceContainer,
+            borderRadius: 12,
+            border: `1px solid ${S.outlineVar}`,
+          }}
+        >
+          <span
+            className="material-symbols-outlined"
+            style={{ fontSize: 22, color: S.primary }}
+          >
+            group
+          </span>
+          <p style={{ fontSize: 17, fontWeight: 600, color: S.onBg }}>
+            {localPlayers.length} {t("players")}
+          </p>
         </div>
 
-        <div className="space-y-6">
-          <Card className="rounded-3xl p-0">
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500">
-                  <Users className="h-5 w-5 text-white" />
+        {/* Player list */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {localPlayers.map((player, index) => (
+            <div
+              key={index}
+              style={{
+                backgroundColor: S.surfaceLowest,
+                border: `1px solid ${S.outlineVar}`,
+                borderRadius: 12,
+                overflow: "hidden",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
+              }}
+            >
+              {editingIndex === index ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    padding: 12,
+                  }}
+                >
+                  <input
+                    value={editingName}
+                    onChange={e => setEditingName(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === "Enter") saveEdit();
+                      if (e.key === "Escape") cancelEdit();
+                    }}
+                    onBlur={saveEdit}
+                    style={inputStyle}
+                    autoFocus
+                  />
+                  <button
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={saveEdit}
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 8,
+                      border: "none",
+                      backgroundColor: "#E8F5E9",
+                      color: "#2E7D32",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <span
+                      className="material-symbols-outlined"
+                      style={{ fontSize: 18 }}
+                    >
+                      check
+                    </span>
+                  </button>
+                  <button
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={cancelEdit}
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 8,
+                      border: "none",
+                      backgroundColor: S.surfaceContainer,
+                      color: S.onSurfaceVar,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <span
+                      className="material-symbols-outlined"
+                      style={{ fontSize: 18 }}
+                    >
+                      close
+                    </span>
+                  </button>
                 </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-white">
-                    {localPlayers.length} {t("players")}
-                  </h3>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="space-y-3">
-            {localPlayers.map((player, index) => (
-              <div key={index} className="w-full">
-                <Card className="rounded-3xl p-0">
-                  <CardContent className="p-0">
-                    {editingIndex === index ? (
-                      <div className="m-4 flex items-center gap-3">
-                        <Input
-                          value={editingName}
-                          onChange={e => setEditingName(e.target.value)}
-                          onKeyDown={e => {
-                            if (e.key === "Enter") saveEdit();
-                            if (e.key === "Escape") cancelEdit();
-                          }}
-                          onBlur={saveEdit}
-                          className="ocus-visible:outline-none h-10 flex-1 bg-transparent text-white focus-visible:ring-2 focus-visible:ring-blue-500"
-                          autoFocus
-                        />
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onMouseDown={e => e.preventDefault()} // Prevents input blur on mousedown - ensures onClick executes before onBlur triggers saveEdit
-                            onClick={saveEdit}
-                            className="size-9 rounded-xl text-green-400 hover:bg-green-500/10"
-                          >
-                            <Check className="size-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onMouseDown={e => e.preventDefault()} // Prevents input blur on mousedown - ensures onClick executes before onBlur triggers saveEdit
-                            onClick={cancelEdit}
-                            className="size-9 rounded-xl text-gray-400 hover:bg-gray-500/10"
-                          >
-                            <X className="size-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div
-                        className="flex items-center justify-between px-4 py-5"
-                        onClick={() => startEditing(index)}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="h-2 w-2 rounded-full bg-blue-400"></div>
-
-                          <span className="font-medium text-white">
-                            {player}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 text-blue-400">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 rounded-lg text-blue-400 hover:bg-blue-500/10"
-                          >
-                            <Edit3 className="h-3 w-3" />
-                          </Button>
-                          {index >= 3 && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => removePlayer(index)}
-                              className="h-8 w-8 rounded-lg text-red-400 hover:bg-red-500/10"
-                            >
-                              <X className="size-4" />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
-            ))}
-          </div>
-
-          <div>
-            {showAddInput ? (
-              <div>
-                <Card className="rounded-3xl p-0">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between gap-1">
-                      <Input
-                        placeholder={t("player")}
-                        value={newPlayerName}
-                        onChange={e => setNewPlayerName(e.target.value)}
-                        onKeyDown={e => {
-                          if (e.key === "Enter") addPlayer();
-                          if (e.key === "Escape") {
-                            setShowAddInput(false);
-                            setNewPlayerName("");
-                          }
+              ) : (
+                <div
+                  onClick={() => startEditing(index)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "14px 16px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: 12 }}
+                  >
+                    <div
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: "50%",
+                        backgroundColor: S.primary,
+                      }}
+                    />
+                    <span
+                      style={{ fontSize: 17, fontWeight: 500, color: S.onBg }}
+                    >
+                      {player}
+                    </span>
+                  </div>
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: 4 }}
+                  >
+                    <span
+                      className="material-symbols-outlined"
+                      style={{ fontSize: 18, color: S.outline }}
+                    >
+                      edit
+                    </span>
+                    {index >= 3 && (
+                      <button
+                        onClick={e => {
+                          e.stopPropagation();
+                          removePlayer(index);
                         }}
-                        className="ocus-visible:outline-none h-10 flex-1 bg-transparent text-white focus-visible:ring-2 focus-visible:ring-blue-500"
-                        autoFocus
-                      />
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={addPlayer}
-                          disabled={
-                            !newPlayerName.trim() || localPlayers.length >= 10
-                          }
-                          className="size-9 rounded-xl text-green-400 hover:bg-green-500/10"
+                        style={{
+                          width: 32,
+                          height: 32,
+                          borderRadius: 8,
+                          border: "none",
+                          backgroundColor: "transparent",
+                          color: S.error,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <span
+                          className="material-symbols-outlined"
+                          style={{ fontSize: 18 }}
                         >
-                          <Check className="size-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => {
-                            setShowAddInput(false);
-                            setNewPlayerName("");
-                          }}
-                          className="size-9 rounded-xl text-gray-400 hover:bg-gray-500/10"
-                        >
-                          <X className="size-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            ) : (
-              <Button
-                onClick={() => setShowAddInput(true)}
-                disabled={localPlayers.length >= 10}
-                className="h-14 w-full bg-white text-lg font-semibold text-black hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50"
-              >
-                <Plus className="mr-3 h-5 w-5" />
-                {t("addPlayer") || "Add Player"}
-              </Button>
-            )}
-          </div>
+                          close
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
-      </div>
+
+        {/* Add player */}
+        {showAddInput ? (
+          <div
+            style={{
+              backgroundColor: S.surfaceLowest,
+              border: `1px solid ${S.outlineVar}`,
+              borderRadius: 12,
+              padding: 12,
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
+            }}
+          >
+            <input
+              placeholder={t("player")}
+              value={newPlayerName}
+              onChange={e => setNewPlayerName(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === "Enter") addPlayer();
+                if (e.key === "Escape") {
+                  setShowAddInput(false);
+                  setNewPlayerName("");
+                }
+              }}
+              style={inputStyle}
+              autoFocus
+            />
+            <button
+              onClick={addPlayer}
+              disabled={!newPlayerName.trim() || localPlayers.length >= 10}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                border: "none",
+                backgroundColor: "#E8F5E9",
+                color: "#2E7D32",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                flexShrink: 0,
+                opacity:
+                  !newPlayerName.trim() || localPlayers.length >= 10 ? 0.4 : 1,
+              }}
+            >
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 18 }}
+              >
+                check
+              </span>
+            </button>
+            <button
+              onClick={() => {
+                setShowAddInput(false);
+                setNewPlayerName("");
+              }}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                border: "none",
+                backgroundColor: S.surfaceContainer,
+                color: S.onSurfaceVar,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                flexShrink: 0,
+              }}
+            >
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 18 }}
+              >
+                close
+              </span>
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={() => setShowAddInput(true)}
+            disabled={localPlayers.length >= 10}
+            style={{
+              width: "100%",
+              height: 52,
+              backgroundColor: S.primary,
+              color: S.onPrimary,
+              borderRadius: 8,
+              fontSize: 17,
+              fontWeight: 600,
+              border: "none",
+              cursor: localPlayers.length >= 10 ? "not-allowed" : "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              opacity: localPlayers.length >= 10 ? 0.4 : 1,
+              boxShadow: "0 1px 3px rgba(0,0,0,0.12)",
+            }}
+          >
+            <span
+              className="material-symbols-outlined"
+              style={{ fontSize: 20 }}
+            >
+              add
+            </span>
+            {t("addPlayer") || "Add Player"}
+          </button>
+        )}
+      </main>
     </div>
   );
 }

@@ -1,11 +1,34 @@
 "use client";
 
-import { Button } from "@/src/components/ui/button";
-import { Card, CardContent } from "@/src/components/ui/card";
-import { Input } from "@/src/components/ui/input";
 import { GameState, TranslationFunction } from "@/src/types/game";
-import { ArrowLeft, Check, Plus, X } from "lucide-react";
 import { useState } from "react";
+
+const S = {
+  bg: "#fef9ee",
+  surfaceContainer: "#f3ede3",
+  surfaceContainerHigh: "#ede8dd",
+  surfaceLowest: "#ffffff",
+  onBg: "#1d1c16",
+  onSurfaceVar: "#494740",
+  outline: "#7a776f",
+  outlineVar: "#cbc6bd",
+  primary: "#000000",
+  onPrimary: "#ffffff",
+  primaryContainer: "#1d1b18",
+  onPrimaryContainer: "#86837f",
+  error: "#ba1a1a",
+  errorContainer: "#ffdad6",
+  onErrorContainer: "#93000a",
+};
+
+const catIcons: Record<string, string> = {
+  animals: "pets",
+  food: "restaurant",
+  objects: "inventory_2",
+  movies: "movie",
+  places: "public",
+  professions: "work",
+};
 
 interface MobileCategorySelectionProps {
   onBack: () => void;
@@ -19,12 +42,12 @@ interface MobileCategorySelectionProps {
 }
 
 const defaultCategories = [
-  { id: "animals", name: "animals", emoji: "🐾" },
-  { id: "food", name: "food", emoji: "🍕" },
-  { id: "objects", name: "objects", emoji: "📦" },
-  { id: "movies", name: "movies", emoji: "🎬" },
-  { id: "places", name: "places", emoji: "🌍" },
-  { id: "professions", name: "professions", emoji: "💼" },
+  "animals",
+  "food",
+  "objects",
+  "movies",
+  "places",
+  "professions",
 ];
 
 export default function MobileCategorySelection({
@@ -39,182 +62,349 @@ export default function MobileCategorySelection({
 }: MobileCategorySelectionProps) {
   const [showAddCustom, setShowAddCustom] = useState(false);
 
-  const allCategories = [
-    ...defaultCategories.map(cat => ({ ...cat, isCustom: false })),
-    ...customCategories.map(cat => ({
-      id: cat,
-      name: cat,
-      emoji: "🎯",
-      isCustom: true,
-    })),
-  ];
-
-  const handleCategorySelect = (categoryId: string) => {
-    toggleCategory(categoryId);
-  };
+  const allCategories = [...defaultCategories, ...customCategories];
 
   const handleAddCustomCategory = () => {
-    if (gameState.customCategory.trim()) {
+    if (gameState.customCategory?.trim()) {
       addCustomCategory(gameState.customCategory.trim());
-
       setShowAddCustom(false);
     }
   };
 
-  const handleRemoveCustomCategory = (categoryId: string) => {
-    removeCustomCategory(categoryId);
-  };
-
   return (
-    <div className="min-h-dvh">
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onBack}
-        className="absolute top-6 left-2 z-10"
+    <div
+      style={{
+        minHeight: "100dvh",
+        backgroundColor: S.bg,
+        color: S.onBg,
+        fontFamily: "Inter, sans-serif",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      {/* Header */}
+      <header
+        className="sticky top-0 z-40 flex shrink-0 items-center px-5"
+        style={{
+          height: 56,
+          backgroundColor: `${S.bg}f0`,
+          backdropFilter: "blur(8px)",
+          borderBottom: `1px solid ${S.outlineVar}`,
+        }}
       >
-        <ArrowLeft className="size-6" />
-      </Button>
-      <div className="container mx-auto space-y-8 px-4 py-6">
-        <div className="space-y-2 text-center">
-          <h1 className="text-3xl font-bold text-white">{t("categories")}</h1>
+        <button
+          onClick={onBack}
+          style={{
+            width: 40,
+            height: 40,
+            marginLeft: -8,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "50%",
+            border: "none",
+            backgroundColor: "transparent",
+            cursor: "pointer",
+            color: S.onBg,
+          }}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: 24 }}>
+            arrow_back
+          </span>
+        </button>
+        <h1
+          style={{
+            flex: 1,
+            textAlign: "center",
+            fontSize: 20,
+            fontWeight: 600,
+            color: S.onBg,
+            marginRight: 32,
+          }}
+        >
+          {t("categories")}
+        </h1>
+      </header>
+
+      {/* Content */}
+      <main
+        style={{
+          flex: 1,
+          overflowY: "auto",
+          padding: "24px 20px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 16,
+          paddingBottom: 140,
+          scrollbarWidth: "none",
+        }}
+      >
+        {/* Selected count */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <h3 style={{ fontSize: 17, fontWeight: 600, color: S.onBg }}>
+            {t("categories")}
+          </h3>
+          <span style={{ fontSize: 13, color: S.onSurfaceVar }}>
+            {gameState.selectedCategories.length} {t("selected")}
+          </span>
         </div>
-        <div className="space-y-4">
-          {/* All Categories */}
-          {allCategories.map(category => (
-            <div key={category.id}>
-              <Card
-                className={`rounded-3xl p-0 ${
-                  gameState.selectedCategories.includes(category.id)
-                    ? category.isCustom
-                      ? "border-purple-500/50 bg-purple-500/20"
-                      : "border-blue-500/50 bg-blue-500/20"
-                    : "border-gray-700 bg-gray-900/50 hover:bg-gray-800/60"
-                }`}
-                onClick={() => handleCategorySelect(category.id)}
+
+        {/* Category grid */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 12,
+          }}
+        >
+          {allCategories.map(cat => {
+            const selected = gameState.selectedCategories.includes(cat);
+            const isCustom = customCategories.includes(cat);
+            const icon = catIcons[cat] || "label";
+            const label = defaultCategories.includes(cat) ? t(cat) : cat;
+
+            return (
+              <button
+                key={cat}
+                onClick={() => toggleCategory(cat)}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: 14,
+                  borderRadius: 12,
+                  border: selected
+                    ? `2px solid ${S.primary}`
+                    : `1px solid ${S.outlineVar}`,
+                  backgroundColor: selected
+                    ? S.primaryContainer
+                    : S.surfaceLowest,
+                  color: selected ? S.onPrimaryContainer : S.onBg,
+                  fontSize: 14,
+                  fontWeight: 500,
+                  cursor: "pointer",
+                  transition: "all 0.15s",
+                  boxShadow: selected ? "none" : "0 1px 2px rgba(0,0,0,0.06)",
+                  position: "relative",
+                  textAlign: "left",
+                }}
               >
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-4">
-                    <div className="text-3xl">{category.emoji}</div>
-                    <div className="flex-1">
-                      <div
-                        className={`text-lg font-semibold ${
-                          gameState.selectedCategories.includes(category.id)
-                            ? category.isCustom
-                              ? "text-purple-400"
-                              : "text-blue-400"
-                            : "text-white"
-                        }`}
-                      >
-                        {category.isCustom ? category.name : t(category.name)}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {gameState.selectedCategories.includes(category.id) && (
-                        <div
-                          className={`flex h-6 w-6 items-center justify-center rounded-full ${
-                            category.isCustom ? "bg-purple-500" : "bg-blue-500"
-                          }`}
-                        >
-                          <Check className="size-4 text-white" />
-                        </div>
-                      )}
-                      {category.isCustom && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={e => {
-                            e.stopPropagation();
-                            handleRemoveCustomCategory(category.id);
-                          }}
-                          className="h-8 w-8 rounded-lg text-red-400 hover:bg-red-500/10 hover:text-red-300"
-                        >
-                          <X className="size-4" />
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          ))}
-
-          {showAddCustom ? (
-            <div>
-              <Card className="rounded-3xl p-0">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between gap-1">
-                    <Input
-                      placeholder={t("customCategoryPlaceholder")}
-                      value={gameState.customCategory || ""}
-                      onChange={e => setCustomCategory(e.target.value)}
-                      onKeyDown={e => {
-                        if (e.key === "Enter") handleAddCustomCategory();
-                        if (e.key === "Escape") {
-                          setShowAddCustom(false);
-                        }
-                      }}
-                      onBlur={() => {
-                        handleAddCustomCategory();
-                        setShowAddCustom(false);
-                      }}
-                      className="h-10 flex-1 bg-transparent text-white focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none"
-                      autoFocus
-                    />
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        onClick={handleAddCustomCategory}
-                        disabled={!gameState.customCategory}
-                        size="icon"
-                        className="size-9 rounded-xl text-green-400 hover:bg-green-500/10"
-                      >
-                        <Check className="size-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => {
-                          setShowAddCustom(false);
-                        }}
-                        className="size-9 rounded-xl text-gray-400 hover:bg-gray-500/10"
-                      >
-                        <X className="size-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          ) : (
-            <Button
-              onClick={() => setShowAddCustom(true)}
-              variant="outline"
-              className="h-14 w-full rounded-2xl border-gray-700 bg-gray-900/50 text-lg font-medium text-white hover:bg-gray-800/60"
-            >
-              <Plus className="mr-3 h-5 w-5" />
-              {t("addCustomCategory") || "Add Custom"}
-            </Button>
-          )}
-
-          <div className="pt-4">
-            <Button
-              onClick={onBack}
-              disabled={gameState.selectedCategories.length === 0}
-              className="h-14 w-full rounded-2xl bg-white text-lg font-semibold text-black hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50"
-            >
-              {t("done") || "Done"} ({gameState.selectedCategories.length})
-            </Button>
-          </div>
-
-          {gameState.selectedCategories.length === 0 && (
-            <div className="rounded-xl border border-red-900/30 bg-red-950/20 p-4">
-              <p className="text-center text-sm text-red-400">
-                {t("selectCategory")}
-              </p>
-            </div>
-          )}
+                <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <span
+                    className="material-symbols-outlined"
+                    style={{ fontSize: 18 }}
+                  >
+                    {icon}
+                  </span>
+                  {label}
+                </span>
+                {selected && (
+                  <span
+                    className="material-symbols-outlined"
+                    style={{
+                      fontSize: 18,
+                      fontVariationSettings: "'FILL' 1",
+                    }}
+                  >
+                    check_circle
+                  </span>
+                )}
+                {isCustom && !selected && (
+                  <span
+                    className="material-symbols-outlined"
+                    style={{ fontSize: 16, color: S.error, cursor: "pointer" }}
+                    onClick={e => {
+                      e.stopPropagation();
+                      removeCustomCategory(cat);
+                    }}
+                  >
+                    close
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
+
+        {/* Add custom category */}
+        {showAddCustom ? (
+          <div
+            style={{
+              display: "flex",
+              gap: 8,
+              alignItems: "center",
+            }}
+          >
+            <input
+              placeholder={t("customCategoryPlaceholder")}
+              value={gameState.customCategory || ""}
+              onChange={e => setCustomCategory(e.target.value)}
+              onKeyDown={e => {
+                if (e.key === "Enter") handleAddCustomCategory();
+                if (e.key === "Escape") setShowAddCustom(false);
+              }}
+              style={{
+                flex: 1,
+                height: 44,
+                backgroundColor: S.bg,
+                border: `1px solid ${S.outlineVar}`,
+                borderRadius: 4,
+                padding: "0 14px",
+                fontSize: 15,
+                color: S.onBg,
+                fontFamily: "Inter, sans-serif",
+                outline: "none",
+              }}
+              autoFocus
+            />
+            <button
+              onClick={handleAddCustomCategory}
+              style={{
+                width: 44,
+                height: 44,
+                backgroundColor: S.bg,
+                border: `1px solid ${S.outlineVar}`,
+                borderRadius: 4,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                flexShrink: 0,
+              }}
+            >
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 20, color: S.onBg }}
+              >
+                add
+              </span>
+            </button>
+            <button
+              onClick={() => setShowAddCustom(false)}
+              style={{
+                width: 44,
+                height: 44,
+                backgroundColor: S.surfaceContainer,
+                border: `1px solid ${S.outlineVar}`,
+                borderRadius: 4,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                flexShrink: 0,
+              }}
+            >
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 20, color: S.onSurfaceVar }}
+              >
+                close
+              </span>
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={() => setShowAddCustom(true)}
+            style={{
+              width: "100%",
+              height: 48,
+              backgroundColor: S.bg,
+              color: S.onBg,
+              borderRadius: 8,
+              fontSize: 15,
+              fontWeight: 500,
+              border: `1px dashed ${S.outlineVar}`,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+            }}
+          >
+            <span
+              className="material-symbols-outlined"
+              style={{ fontSize: 20 }}
+            >
+              add
+            </span>
+            {t("addCustomCategory") || "Add Custom"}
+          </button>
+        )}
+
+        {/* Category warning */}
+        {gameState.selectedCategories.length === 0 && (
+          <div
+            style={{
+              backgroundColor: S.errorContainer,
+              border: `1px solid ${S.error}40`,
+              borderRadius: 8,
+              padding: 12,
+            }}
+          >
+            <p
+              style={{
+                fontSize: 13,
+                color: S.onErrorContainer,
+                textAlign: "center",
+              }}
+            >
+              {t("selectCategory")}
+            </p>
+          </div>
+        )}
+      </main>
+
+      {/* Sticky Done button */}
+      <div
+        className="fixed bottom-0"
+        style={{
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "100%",
+          maxWidth: 480,
+          padding: "16px 20px 24px",
+          background: `linear-gradient(to top, ${S.bg} 70%, transparent)`,
+          zIndex: 50,
+        }}
+      >
+        <button
+          onClick={onBack}
+          disabled={gameState.selectedCategories.length === 0}
+          style={{
+            width: "100%",
+            height: 52,
+            backgroundColor:
+              gameState.selectedCategories.length === 0
+                ? S.surfaceContainerHigh
+                : S.primary,
+            color:
+              gameState.selectedCategories.length === 0
+                ? S.onSurfaceVar
+                : S.onPrimary,
+            borderRadius: 8,
+            fontSize: 17,
+            fontWeight: 600,
+            border: "none",
+            cursor:
+              gameState.selectedCategories.length === 0
+                ? "not-allowed"
+                : "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 8,
+            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+            transition: "all 0.15s",
+          }}
+        >
+          {t("done") || "Done"} ({gameState.selectedCategories.length})
+        </button>
       </div>
     </div>
   );

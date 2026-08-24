@@ -54,16 +54,18 @@ export default function WordRevealPhase() {
     setIsFlipped(false);
   };
 
-  const player = selectedIndex !== null ? gameState.players[selectedIndex] : null;
+  const player =
+    selectedIndex !== null ? gameState.players[selectedIndex] : null;
   const isImpostor = player?.role === "impostor";
   const hints = gameState.currentHints ?? [];
-  const randomHint = hints.length > 0 ? hints[Math.floor(Math.random() * hints.length)] : null;
+  const randomHint =
+    hints.length > 0 ? hints[Math.floor(Math.random() * hints.length)] : null;
 
   // ── Private card view ───────────────────────────────────────────────────────
   if (selectedIndex !== null) {
     return (
       <div
-        className="h-dvh w-full flex items-center justify-center overflow-hidden"
+        className="flex h-dvh w-full items-center justify-center overflow-hidden"
         style={{ backgroundColor: S.darkBg, fontFamily: "Inter, sans-serif" }}
       >
         {/* Ambient glow */}
@@ -75,21 +77,25 @@ export default function WordRevealPhase() {
             transform: "translate(-50%, -50%)",
             width: "120%",
             height: "120%",
-            background: "radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(26,25,22,0) 70%)",
+            background:
+              "radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(26,25,22,0) 70%)",
             pointerEvents: "none",
           }}
         />
 
         <main
-          className="w-full flex flex-col justify-center items-center px-6 mg-card-reveal relative"
+          className="mg-card-reveal relative flex w-full flex-col items-center justify-center px-6"
           style={{ maxWidth: 480 }}
         >
           {/* Privacy note */}
           <div
-            className="flex items-center gap-2 mb-4 opacity-80"
+            className="mb-4 flex items-center gap-2 opacity-80"
             style={{ color: S.primaryFixed, fontSize: 13, fontWeight: 500 }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+            <span
+              className="material-symbols-outlined"
+              style={{ fontSize: 16 }}
+            >
               visibility_off
             </span>
             Keep this screen hidden
@@ -116,12 +122,15 @@ export default function WordRevealPhase() {
             }}
           >
             {/* Linen texture overlay */}
-            <div className="mg-linen absolute inset-0" style={{ pointerEvents: "none" }} />
+            <div
+              className="mg-linen absolute inset-0"
+              style={{ pointerEvents: "none" }}
+            />
 
             {!isFlipped ? (
               /* Back of card — tap to reveal */
               <div
-                className="flex flex-col items-center justify-center flex-grow text-center z-10"
+                className="z-10 flex flex-grow flex-col items-center justify-center text-center"
                 style={{ gap: 16 }}
               >
                 <span
@@ -130,17 +139,23 @@ export default function WordRevealPhase() {
                 >
                   visibility
                 </span>
-                <p style={{ fontSize: 20, fontWeight: 600, color: S.onBg }}>Ready to reveal?</p>
-                <p style={{ fontSize: 13, color: S.onSurfaceVar }}>Tap to flip</p>
+                <p style={{ fontSize: 20, fontWeight: 600, color: S.onBg }}>
+                  Ready to reveal?
+                </p>
+                <p style={{ fontSize: 13, color: S.onSurfaceVar }}>
+                  Tap to flip
+                </p>
               </div>
             ) : (
               /* Front of card */
               <>
                 {/* Role badge */}
-                <div className="flex flex-col items-center w-full text-center z-10">
+                <div className="z-10 flex w-full flex-col items-center text-center">
                   <div
                     style={{
-                      backgroundColor: isImpostor ? S.errorContainer : S.successSoft,
+                      backgroundColor: isImpostor
+                        ? S.errorContainer
+                        : S.successSoft,
                       color: isImpostor ? S.onErrorContainer : S.onSuccess,
                       padding: "4px 16px",
                       borderRadius: 9999,
@@ -156,13 +171,13 @@ export default function WordRevealPhase() {
 
                 {/* Word / impostor content */}
                 <div
-                  className="flex flex-col items-center justify-center flex-grow z-10 text-center w-full"
+                  className="z-10 flex w-full flex-grow flex-col items-center justify-center text-center"
                   style={{ gap: 16, marginTop: 32, marginBottom: 32 }}
                 >
                   {isImpostor ? (
                     <>
                       <p style={{ fontSize: 15, color: S.onSurfaceVar }}>
-                        You don't know the word.
+                        You don&apos;t know the word.
                       </p>
                       <h1
                         style={{
@@ -177,7 +192,15 @@ export default function WordRevealPhase() {
                       {gameState.showHintsToImpostors !== false &&
                         randomHint && (
                           <div style={{ marginTop: 8 }}>
-                            <p style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: S.onSurfaceVar, marginBottom: 6 }}>
+                            <p
+                              style={{
+                                fontSize: 11,
+                                textTransform: "uppercase",
+                                letterSpacing: "0.05em",
+                                color: S.onSurfaceVar,
+                                marginBottom: 6,
+                              }}
+                            >
                               Your hint:
                             </p>
                             <span
@@ -197,7 +220,9 @@ export default function WordRevealPhase() {
                     </>
                   ) : (
                     <>
-                      <p style={{ fontSize: 15, color: S.onSurfaceVar }}>Your word is:</p>
+                      <p style={{ fontSize: 15, color: S.onSurfaceVar }}>
+                        Your word is:
+                      </p>
                       <h1
                         style={{
                           fontSize: 44,
@@ -229,10 +254,10 @@ export default function WordRevealPhase() {
                 </div>
 
                 {/* Done button */}
-                <div className="w-full z-10" style={{ marginTop: "auto" }}>
+                <div className="z-10 w-full" style={{ marginTop: "auto" }}>
                   <button
                     onClick={handleDone}
-                    className="w-full flex items-center justify-center gap-3 transition-all active:translate-y-[2px]"
+                    className="flex w-full items-center justify-center gap-3 transition-all active:translate-y-[2px]"
                     style={{
                       height: 56,
                       backgroundColor: S.primary,
@@ -246,7 +271,10 @@ export default function WordRevealPhase() {
                     }}
                   >
                     DONE
-                    <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+                    <span
+                      className="material-symbols-outlined"
+                      style={{ fontSize: 20 }}
+                    >
                       arrow_forward
                     </span>
                   </button>
@@ -273,19 +301,30 @@ export default function WordRevealPhase() {
   // ── Player grid ─────────────────────────────────────────────────────────────
   return (
     <div
-      className="min-h-dvh flex flex-col"
-      style={{ backgroundColor: S.bg, color: S.onBg, fontFamily: "Inter, sans-serif" }}
+      className="flex min-h-dvh flex-col"
+      style={{
+        backgroundColor: S.bg,
+        color: S.onBg,
+        fontFamily: "Inter, sans-serif",
+      }}
     >
       {/* Header */}
       <header
-        className="h-14 sticky top-0 w-full border-b z-40 flex items-center"
+        className="sticky top-0 z-40 flex h-14 w-full items-center border-b"
         style={{ backgroundColor: S.bg, borderColor: S.outlineVar }}
       >
         <div
-          className="flex items-center justify-between px-6 w-full"
+          className="flex w-full items-center justify-between px-6"
           style={{ maxWidth: 480, margin: "0 auto" }}
         >
-          <h1 style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em", color: S.primary }}>
+          <h1
+            style={{
+              fontSize: 20,
+              fontWeight: 700,
+              letterSpacing: "-0.01em",
+              color: S.primary,
+            }}
+          >
             Mugamoodi
           </h1>
           <span
@@ -299,13 +338,16 @@ export default function WordRevealPhase() {
 
       {/* Main */}
       <main
-        className="flex-grow px-6 py-8 mx-auto w-full"
+        className="mx-auto w-full flex-grow px-6 py-8"
         style={{ maxWidth: 480 }}
       >
         {/* Instruction */}
-        <div className="flex flex-col items-center text-center mb-8" style={{ gap: 8 }}>
+        <div
+          className="mb-8 flex flex-col items-center text-center"
+          style={{ gap: 8 }}
+        >
           <div
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full border"
+            className="inline-flex items-center gap-2 rounded-full border px-3 py-1"
             style={{
               backgroundColor: S.surfaceContainer,
               borderColor: S.outlineVar,
@@ -316,11 +358,24 @@ export default function WordRevealPhase() {
               color: S.onSurfaceVar,
             }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 14 }}>group</span>
-            {revealedPlayers.length} OF {gameState.players.length} PLAYERS REVEALED
+            <span
+              className="material-symbols-outlined"
+              style={{ fontSize: 14 }}
+            >
+              group
+            </span>
+            {revealedPlayers.length} OF {gameState.players.length} PLAYERS
+            REVEALED
           </div>
 
-          <h2 style={{ fontSize: 24, fontWeight: 600, marginTop: 16, color: S.onBg }}>
+          <h2
+            style={{
+              fontSize: 24,
+              fontWeight: 600,
+              marginTop: 16,
+              color: S.onBg,
+            }}
+          >
             Each player tap your name
           </h2>
           <p style={{ fontSize: 15, color: S.onSurfaceVar }}>
@@ -329,10 +384,7 @@ export default function WordRevealPhase() {
         </div>
 
         {/* Player grid */}
-        <div
-          className="grid grid-cols-2 mt-4"
-          style={{ gap: 16 }}
-        >
+        <div className="mt-4 grid grid-cols-2" style={{ gap: 16 }}>
           {gameState.players.map((player, i) => {
             const done = revealedPlayers.includes(i);
             return (
@@ -364,7 +416,10 @@ export default function WordRevealPhase() {
                   >
                     <span
                       className="material-symbols-outlined"
-                      style={{ fontSize: 20, fontVariationSettings: "'FILL' 1" }}
+                      style={{
+                        fontSize: 20,
+                        fontVariationSettings: "'FILL' 1",
+                      }}
                     >
                       check_circle
                     </span>
@@ -376,7 +431,9 @@ export default function WordRevealPhase() {
                     width: 48,
                     height: 48,
                     borderRadius: "50%",
-                    backgroundColor: done ? S.surfaceContainerHigh : S.surfaceContainer,
+                    backgroundColor: done
+                      ? S.surfaceContainerHigh
+                      : S.surfaceContainer,
                     border: `1px solid ${S.outlineVar}`,
                     display: "flex",
                     alignItems: "center",
@@ -385,7 +442,10 @@ export default function WordRevealPhase() {
                     color: done ? S.onSurfaceVar : S.primary,
                   }}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: 22 }}>
+                  <span
+                    className="material-symbols-outlined"
+                    style={{ fontSize: 22 }}
+                  >
                     {done ? "person" : "visibility"}
                   </span>
                 </div>
@@ -425,7 +485,7 @@ export default function WordRevealPhase() {
           <div style={{ marginTop: 32 }}>
             <button
               onClick={startDiscussion}
-              className="w-full flex items-center justify-center gap-2 transition-all active:translate-y-[1px]"
+              className="flex w-full items-center justify-center gap-2 transition-all active:translate-y-[1px]"
               style={{
                 height: 52,
                 backgroundColor: S.primary,
@@ -438,7 +498,12 @@ export default function WordRevealPhase() {
                 boxShadow: "0 1px 3px rgba(0,0,0,0.12)",
               }}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 20 }}>forum</span>
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 20 }}
+              >
+                forum
+              </span>
               {t("startDiscussion")}
             </button>
           </div>
