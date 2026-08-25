@@ -4,6 +4,7 @@ import DiscussionPhase from "./_phases/discussion-phase";
 import MobileSetupPhase from "./_phases/mobile-setup-phase";
 import { ResultsPhase } from "./_phases/results-phase";
 import SetupPhase from "./_phases/setup-phase";
+import VotingPhase from "./_phases/voting-phase";
 import WordRevealPhase from "./_phases/word-reveal-phase";
 import { Button } from "@/src/components/ui/button";
 import { useGameStore } from "@/src/stores/game-store";
@@ -60,6 +61,7 @@ export default function Game() {
 
       {gameState.phase === "wordreveal" && <WordRevealPhase />}
       {gameState.phase === "discussion" && <DiscussionPhase />}
+      {gameState.phase === "voting" && <VotingPhase />}
       {gameState.phase === "results" && <ResultsPhase />}
     </div>
   );

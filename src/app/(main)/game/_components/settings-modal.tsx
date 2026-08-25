@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/src/components/ui/select";
+import { Switch } from "@/src/components/ui/switch";
 import { setUserLocale } from "@/src/lib/locale";
 import { useGameStore } from "@/src/stores/game-store";
 import { Difficulty } from "@/src/types/game";
@@ -22,7 +23,7 @@ import { Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 export default function SettingsModal() {
-  const { gameState, setDifficulty } = useGameStore();
+  const { gameState, setDifficulty, toggleSound, toggleHaptics } = useGameStore();
   const t = useTranslations("SetupPhase");
 
   const difficulties = [
@@ -75,6 +76,26 @@ export default function SettingsModal() {
               ))}
             </SelectContent>
           </Select>
+
+          <div className="flex items-center justify-between pt-2">
+            <Label className="text-lg font-semibold text-white">
+              Sound Effects
+            </Label>
+            <Switch
+              checked={gameState.soundEnabled}
+              onCheckedChange={toggleSound}
+            />
+          </div>
+
+          <div className="flex items-center justify-between pt-2">
+            <Label className="text-lg font-semibold text-white">
+              Haptics / Vibration
+            </Label>
+            <Switch
+              checked={gameState.hapticsEnabled}
+              onCheckedChange={toggleHaptics}
+            />
+          </div>
         </div>
       </DialogContent>
     </Dialog>

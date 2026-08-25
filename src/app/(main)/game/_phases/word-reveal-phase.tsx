@@ -1,6 +1,7 @@
 "use client";
 
 import { useGameStore } from "@/src/stores/game-store";
+import { useSound, useHaptics } from "@/src/hooks/use-sound";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -28,6 +29,8 @@ const S = {
 export default function WordRevealPhase() {
   const { gameState, nextRevealPlayer, startDiscussion } = useGameStore();
   const t = useTranslations("WordRevealPhase");
+  const playSound = useSound();
+  const vibrate = useHaptics();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [isFlipped, setIsFlipped] = useState(false);
   const [revealedPlayers, setRevealedPlayers] = useState<number[]>([]);
@@ -42,11 +45,17 @@ export default function WordRevealPhase() {
   };
 
   const handleFlip = () => {
-    if (!isFlipped) setIsFlipped(true);
+    if (!isFlipped) {
+      setIsFlipped(true);
+      playSound("flip");
+      vibrate(50);
+    }
   };
 
   const handleDone = () => {
     if (selectedIndex === null) return;
+    playSound("pop");
+    vibrate(30);
     const next = [...revealedPlayers, selectedIndex];
     setRevealedPlayers(next);
     nextRevealPlayer();
@@ -162,7 +171,7 @@ export default function WordRevealPhase() {
                   {isImpostor ? (
                     <>
                       <p style={{ fontSize: 15, color: S.onSurfaceVar }}>
-                        You don't know the word.
+                        You don&apos;t know the word.
                       </p>
                       <h1
                         style={{
@@ -338,7 +347,13 @@ export default function WordRevealPhase() {
             return (
               <button
                 key={player.id}
-                onClick={() => !done && handleCardSelect(i)}
+                onClick={() => {
+                  if (!done) {
+                    playSound("pop");
+                    vibrate(20);
+                    handleCardSelect(i);
+                  }
+                }}
                 disabled={done}
                 className="relative flex flex-col items-center justify-center rounded-xl border transition-all"
                 style={{
@@ -424,7 +439,11 @@ export default function WordRevealPhase() {
         {allRevealed && (
           <div style={{ marginTop: 32 }}>
             <button
-              onClick={startDiscussion}
+              onClick={() => {
+                playSound("pop");
+                vibrate(100);
+                startDiscussion();
+              }}
               className="w-full flex items-center justify-center gap-2 transition-all active:translate-y-[1px]"
               style={{
                 height: 52,

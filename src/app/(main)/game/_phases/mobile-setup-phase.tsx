@@ -15,6 +15,7 @@ import {
 import { Switch } from "@/src/components/ui/switch";
 import { Locale } from "@/src/config/language";
 import { useGameStore } from "@/src/stores/game-store";
+import { useSound, useHaptics } from "@/src/hooks/use-sound";
 import {
   ArrowLeft,
   ChevronRight,
@@ -23,6 +24,7 @@ import {
   Play,
   Tag,
   Users,
+  Clock,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -42,6 +44,7 @@ export default function MobileSetupPhase() {
     removeCustomCategory,
     setCustomCategory,
     toggleHints,
+    setTimerDuration,
     startGame,
   } = useGameStore();
 
@@ -53,11 +56,17 @@ export default function MobileSetupPhase() {
   const tError = useTranslations("Error");
   const router = useRouter();
   const locale = useLocale() as Locale;
+  const playSound = useSound();
+  const vibrate = useHaptics();
 
   const handleStartGame = async () => {
     try {
       if (isStarting) return;
       if (gameState.gameStarted) return;
+      
+      playSound("start");
+      vibrate([100, 50, 100]);
+      
       setIsStarting(true);
       await startGame(t, locale);
     } catch (error) {
@@ -219,6 +228,52 @@ export default function MobileSetupPhase() {
                           {num}
                         </SelectItem>
                       ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Timer Card */}
+          <Card className="rounded-3xl p-0">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-500">
+                    <Clock className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <div className="text-lg font-medium text-white">Timer</div>
+                    <div className="text-sm text-gray-400">
+                      {gameState.timerDuration === 0 ? "Off" : `${gameState.timerDuration}s`}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex w-24 items-center">
+                  <Select
+                    value={gameState.timerDuration.toString()}
+                    onValueChange={value => setTimerDuration(Number(value))}
+                  >
+                    <SelectTrigger className="h-10 w-full rounded-xl border-zinc-700 bg-zinc-800/50 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="border-zinc-700 bg-zinc-900">
+                      <SelectItem value="0" className="text-white focus:bg-zinc-800 focus:text-white">
+                        Off
+                      </SelectItem>
+                      <SelectItem value="30" className="text-white focus:bg-zinc-800 focus:text-white">
+                        30s
+                      </SelectItem>
+                      <SelectItem value="60" className="text-white focus:bg-zinc-800 focus:text-white">
+                        60s
+                      </SelectItem>
+                      <SelectItem value="90" className="text-white focus:bg-zinc-800 focus:text-white">
+                        90s
+                      </SelectItem>
+                      <SelectItem value="120" className="text-white focus:bg-zinc-800 focus:text-white">
+                        120s
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

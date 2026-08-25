@@ -25,7 +25,7 @@ export interface WordSet {
 }
 
 export interface GameState {
-  phase: "setup" | "wordreveal" | "discussion" | "results";
+  phase: "setup" | "wordreveal" | "discussion" | "voting" | "results";
   players: Player[];
   totalPlayers: number;
   impostorCount: number;
@@ -38,4 +38,12 @@ export interface GameState {
   showHintsToImpostors: boolean;
   currentRevealIndex: number;
   gameStarted: boolean;
+  votes: Record<number, number>;
+  currentVoterIndex: number;
+  scores: Record<number, number>;
+  roundScores: Record<number, number>;
+  round: number;
+  timerDuration: number;
+  soundEnabled: boolean;
+  hapticsEnabled: boolean;
 }
